@@ -10,10 +10,14 @@ def calculate_distance(panel_center, attractor):
     return distance
 
 
+def normalize(value, minimum, maximum):
+    return (value - minimum) / (maximum - minimum)
+
+
 # Attractor point
 attractor = (5.0, 7.0)
 
-# Several panel centres
+# Panel centre coordinates
 panels = [
     (2.0, 3.0),
     (4.0, 6.0),
@@ -21,10 +25,31 @@ panels = [
     (10.0, 10.0),
 ]
 
-# Calculate the distance for every panel
+
+# Calculate all distances
+distances = []
+
 for panel in panels:
     distance = calculate_distance(panel, attractor)
+    distances.append(distance)
+
+
+# Find the smallest and largest distances
+minimum_distance = min(distances)
+maximum_distance = max(distances)
+
+
+# Normalise each distance
+for panel, distance in zip(panels, distances):
+
+    normalized_distance = normalize(
+        distance,
+        minimum_distance,
+        maximum_distance
+    )
 
     print("Panel:", panel)
-    print("Distance:", distance)
+    print("Distance:", round(distance, 3))
+    print("Normalized:", round(normalized_distance, 3))
     print("---")
+    
