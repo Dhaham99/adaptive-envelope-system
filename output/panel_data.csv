@@ -1,0 +1,5 @@
+panel_id,x,y,distance,normalized,aperture_mm,rotation_degrees,status,errors
+1,2.0,3.0,5.0,0.812,687.1,36.5,valid,
+2,4.0,6.0,1.414,0.0,200.0,0.0,invalid,Aperture too small
+3,8.0,2.0,5.831,1.0,800.0,45.0,invalid,Aperture too large; Rotation too high
+4,10.0,10.0,5.831,1.0,800.0,45.0,invalid,Aperture too large; Rotation too high

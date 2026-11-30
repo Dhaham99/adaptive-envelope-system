@@ -1,4 +1,6 @@
 import math
+import csv
+from pathlib import Path
 
 
 def calculate_distance(panel_center, attractor):
@@ -41,6 +43,47 @@ def validate_panel(aperture, rotation):
         return "valid", []
 
     return "invalid", errors
+
+
+def export_to_csv(panels):
+    output_folder = Path("output")
+
+    # Create the output folder if it does not exist
+    output_folder.mkdir(exist_ok=True)
+
+    file_path = output_folder / "panel_data.csv"
+
+    with open(file_path, "w", newline="") as csv_file:
+        writer = csv.writer(csv_file)
+
+        # Column headings
+        writer.writerow([
+            "panel_id",
+            "x",
+            "y",
+            "distance",
+            "normalized",
+            "aperture_mm",
+            "rotation_degrees",
+            "status",
+            "errors"
+        ])
+
+        # Panel data
+        for panel in panels:
+            writer.writerow([
+                panel["id"],
+                panel["position"][0],
+                panel["position"][1],
+                round(panel["distance"], 3),
+                round(panel["normalized"], 3),
+                round(panel["aperture"], 1),
+                round(panel["rotation"], 1),
+                panel["status"],
+                "; ".join(panel["errors"])
+            ])
+
+    print("CSV exported to:", file_path)
 
 
 # Attractor point
@@ -121,7 +164,6 @@ for index, position in enumerate(panel_positions):
 
 # Print panel information
 for panel in panels:
-
     print("Panel ID:", panel["id"])
     print("Position:", panel["position"])
     print("Distance:", round(panel["distance"], 3))
@@ -134,3 +176,7 @@ for panel in panels:
         print("Errors:", panel["errors"])
 
     print("---")
+
+
+# Export results
+export_to_csv(panels)
