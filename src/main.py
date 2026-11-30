@@ -31,6 +31,10 @@ panels = [
 minimum_aperture = 200
 maximum_aperture = 800
 
+# Rotation range in degrees
+minimum_rotation = 0
+maximum_rotation = 45
+
 
 # Calculate all distances
 distances = []
@@ -44,7 +48,7 @@ minimum_distance = min(distances)
 maximum_distance = max(distances)
 
 
-# Calculate aperture for every panel
+# Calculate aperture and rotation for every panel
 for panel, distance in zip(panels, distances):
 
     normalized_distance = normalize(
@@ -59,8 +63,15 @@ for panel, distance in zip(panels, distances):
         maximum_aperture
     )
 
+    rotation = remap(
+        normalized_distance,
+        minimum_rotation,
+        maximum_rotation
+    )
+
     print("Panel:", panel)
     print("Distance:", round(distance, 3))
     print("Normalized:", round(normalized_distance, 3))
     print("Aperture:", round(aperture, 1), "mm")
+    print("Rotation:", round(rotation, 1), "degrees")
     print("---")
