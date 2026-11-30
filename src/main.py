@@ -16,6 +16,33 @@ def remap(normalized_value, target_min, target_max):
     return target_min + normalized_value * (target_max - target_min)
 
 
+def validate_panel(aperture, rotation):
+    minimum_allowed_aperture = 250
+    maximum_allowed_aperture = 750
+
+    minimum_allowed_rotation = 0
+    maximum_allowed_rotation = 40
+
+    errors = []
+
+    if aperture < minimum_allowed_aperture:
+        errors.append("Aperture too small")
+
+    if aperture > maximum_allowed_aperture:
+        errors.append("Aperture too large")
+
+    if rotation < minimum_allowed_rotation:
+        errors.append("Rotation too low")
+
+    if rotation > maximum_allowed_rotation:
+        errors.append("Rotation too high")
+
+    if len(errors) == 0:
+        return "valid", []
+
+    return "invalid", errors
+
+
 # Attractor point
 attractor = (5.0, 7.0)
 
@@ -27,16 +54,16 @@ panel_positions = [
     (10.0, 10.0),
 ]
 
-# Aperture range in millimetres
+# Aperture generation range
 minimum_aperture = 200
 maximum_aperture = 800
 
-# Rotation range in degrees
+# Rotation generation range
 minimum_rotation = 0
 maximum_rotation = 45
 
 
-# Calculate all distances first
+# Calculate distances
 distances = []
 
 for position in panel_positions:
@@ -73,6 +100,11 @@ for index, position in enumerate(panel_positions):
         maximum_rotation
     )
 
+    status, errors = validate_panel(
+        aperture,
+        rotation
+    )
+
     panel = {
         "id": index + 1,
         "position": position,
@@ -80,7 +112,8 @@ for index, position in enumerate(panel_positions):
         "normalized": normalized_distance,
         "aperture": aperture,
         "rotation": rotation,
-        "status": "valid"
+        "status": status,
+        "errors": errors
     }
 
     panels.append(panel)
@@ -96,4 +129,8 @@ for panel in panels:
     print("Aperture:", round(panel["aperture"], 1), "mm")
     print("Rotation:", round(panel["rotation"], 1), "degrees")
     print("Status:", panel["status"])
+
+    if panel["errors"]:
+        print("Errors:", panel["errors"])
+
     print("---")
