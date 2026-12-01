@@ -1,7 +1,8 @@
 import math
 import csv
 from pathlib import Path
-
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
 
 def calculate_distance(panel_center, attractor):
     dx = attractor[0] - panel_center[0]
@@ -98,7 +99,132 @@ def export_to_csv(panels):
 
     print("CSV exported to:", file_path)
 
+def create_facade_visualization(panels, attractor):
+    output_folder = Path("output")
+    output_folder.mkdir(exist_ok=True)
 
+    file_path = output_folder / "facade_analysis.png"
+
+    x_values = []
+    y_values = []
+    aperture_values = []
+
+    for panel in panels:
+        x_values.append(panel["position"][0])
+        y_values.append(panel["position"][1])
+        aperture_values.append(panel["aperture"])
+
+    plt.figure(figsize=(12, 8))
+
+    scatter = plt.scatter(
+        x_values,
+        y_values,
+        c=aperture_values,
+        s=100
+    )
+
+    plt.scatter(
+        attractor[0],
+        attractor[1],
+        marker="x",
+        s=200,
+        label="Attractor"
+    )
+
+    plt.colorbar(scatter, label="Aperture Size (mm)")
+    plt.xlabel("Facade X Position")
+    plt.ylabel("Facade Y Position")
+    plt.title("Adaptive Envelope System — Aperture Distribution")
+    plt.legend()
+    plt.axis("equal")
+
+    plt.savefig(
+        file_path,
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    plt.close()
+
+    print("Visualisation exported to:", file_path)
+def create_panel_geometry_visualization(panels, attractor):
+    output_folder = Path("output")
+    output_folder.mkdir(exist_ok=True)
+
+    file_path = output_folder / "facade_panels.png"
+
+    panel_width = 1.2
+    panel_height = 1.2
+
+    fig, ax = plt.subplots(figsize=(14, 9))
+
+    for panel in panels:
+        x = panel["position"][0]
+        y = panel["position"][1]
+
+        aperture_size = panel["aperture"] / 1000
+        rotation = panel["rotation"]
+
+        # Outer panel boundary
+        outer_panel = Rectangle(
+            (
+                x - panel_width / 2,
+                y - panel_height / 2
+            ),
+            panel_width,
+            panel_height,
+            fill=False,
+            linewidth=0.5
+        )
+
+        ax.add_patch(outer_panel)
+
+        # Aperture
+        aperture = Rectangle(
+            (
+                x - aperture_size / 2,
+                y - aperture_size / 2
+            ),
+            aperture_size,
+            aperture_size,
+            angle=rotation,
+            rotation_point="center",
+            fill=False,
+            linewidth=1
+        )
+
+        ax.add_patch(aperture)
+
+    ax.scatter(
+        attractor[0],
+        attractor[1],
+        marker="x",
+        s=120,
+        label="Attractor"
+    )
+
+    ax.set_title(
+        "Adaptive Envelope System — Panel + Aperture Geometry"
+    )
+
+    ax.set_xlabel("Facade X Position")
+    ax.set_ylabel("Facade Y Position")
+    ax.set_aspect("equal")
+    ax.legend()
+    ax.autoscale_view()
+
+    plt.savefig(
+        file_path,
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    plt.close()
+
+    print(
+        "Panel geometry visualisation exported to:",
+        file_path
+    )
 # --------------------------------------------------
 # FACADE SETTINGS
 # --------------------------------------------------
@@ -219,3 +345,11 @@ print("Maximum distance:", round(maximum_distance, 3))
 
 # Export all 300 panels
 export_to_csv(panels)
+create_facade_visualization(
+    panels,
+    attractor
+)
+create_panel_geometry_visualization(
+    panels,
+    attractor
+)
