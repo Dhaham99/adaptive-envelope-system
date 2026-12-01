@@ -11,6 +11,9 @@ def calculate_distance(panel_center, attractor):
 
 
 def normalize(value, minimum, maximum):
+    if maximum == minimum:
+        return 0.0
+
     return (value - minimum) / (maximum - minimum)
 
 
@@ -45,10 +48,22 @@ def validate_panel(aperture, rotation):
     return "invalid", errors
 
 
+def generate_panel_grid(columns, rows, spacing_x, spacing_y):
+    positions = []
+
+    for row in range(rows):
+        for column in range(columns):
+
+            x = column * spacing_x
+            y = row * spacing_y
+
+            positions.append((x, y))
+
+    return positions
+
+
 def export_to_csv(panels):
     output_folder = Path("output")
-
-    # Create the output folder if it does not exist
     output_folder.mkdir(exist_ok=True)
 
     file_path = output_folder / "panel_data.csv"
@@ -56,7 +71,6 @@ def export_to_csv(panels):
     with open(file_path, "w", newline="") as csv_file:
         writer = csv.writer(csv_file)
 
-        # Column headings
         writer.writerow([
             "panel_id",
             "x",
@@ -69,7 +83,6 @@ def export_to_csv(panels):
             "errors"
         ])
 
-        # Panel data
         for panel in panels:
             writer.writerow([
                 panel["id"],
@@ -86,27 +99,40 @@ def export_to_csv(panels):
     print("CSV exported to:", file_path)
 
 
-# Attractor point
-attractor = (5.0, 7.0)
+# --------------------------------------------------
+# FACADE SETTINGS
+# --------------------------------------------------
 
-# Panel centre coordinates
-panel_positions = [
-    (2.0, 3.0),
-    (4.0, 6.0),
-    (8.0, 2.0),
-    (10.0, 10.0),
-]
+columns = 20
+rows = 15
 
-# Aperture generation range
+spacing_x = 1.5
+spacing_y = 1.5
+
+# 20 × 15 = 300 panels
+panel_positions = generate_panel_grid(
+    columns,
+    rows,
+    spacing_x,
+    spacing_y
+)
+
+# Attractor roughly near centre of facade
+attractor = (14.25, 10.5)
+
+# Aperture range in millimetres
 minimum_aperture = 200
 maximum_aperture = 800
 
-# Rotation generation range
+# Rotation range in degrees
 minimum_rotation = 0
 maximum_rotation = 45
 
 
-# Calculate distances
+# --------------------------------------------------
+# DISTANCE ANALYSIS
+# --------------------------------------------------
+
 distances = []
 
 for position in panel_positions:
@@ -118,7 +144,10 @@ minimum_distance = min(distances)
 maximum_distance = max(distances)
 
 
-# Create structured panel data
+# --------------------------------------------------
+# PANEL GENERATION
+# --------------------------------------------------
+
 panels = []
 
 for index, position in enumerate(panel_positions):
@@ -162,21 +191,31 @@ for index, position in enumerate(panel_positions):
     panels.append(panel)
 
 
-# Print panel information
+# --------------------------------------------------
+# SUMMARY
+# --------------------------------------------------
+
+valid_panels = 0
+invalid_panels = 0
+
 for panel in panels:
-    print("Panel ID:", panel["id"])
-    print("Position:", panel["position"])
-    print("Distance:", round(panel["distance"], 3))
-    print("Normalized:", round(panel["normalized"], 3))
-    print("Aperture:", round(panel["aperture"], 1), "mm")
-    print("Rotation:", round(panel["rotation"], 1), "degrees")
-    print("Status:", panel["status"])
 
-    if panel["errors"]:
-        print("Errors:", panel["errors"])
-
-    print("---")
+    if panel["status"] == "valid":
+        valid_panels += 1
+    else:
+        invalid_panels += 1
 
 
-# Export results
+print("Adaptive Envelope Design System")
+print("-------------------------------")
+print("Columns:", columns)
+print("Rows:", rows)
+print("Total panels:", len(panels))
+print("Valid panels:", valid_panels)
+print("Invalid panels:", invalid_panels)
+print("Minimum distance:", round(minimum_distance, 3))
+print("Maximum distance:", round(maximum_distance, 3))
+
+
+# Export all 300 panels
 export_to_csv(panels)
