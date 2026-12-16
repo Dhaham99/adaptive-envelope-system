@@ -4,6 +4,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 import json
+from aes_validation import validate_panel
 
 config_path = Path(__file__).resolve().parent.parent / "config.json"
 
@@ -28,31 +29,7 @@ def remap(normalized_value, target_min, target_max):
     return target_min + normalized_value * (target_max - target_min)
 
 
-def validate_panel(aperture, rotation):
-    minimum_allowed_aperture = config["minimum_allowed_aperture"]
-    maximum_allowed_aperture = config["maximum_allowed_aperture"]
 
-    minimum_allowed_rotation = config["minimum_allowed_rotation"]
-    maximum_allowed_rotation = config["maximum_allowed_rotation"]
-
-    errors = []
-
-    if aperture < minimum_allowed_aperture:
-        errors.append("Aperture too small")
-
-    if aperture > maximum_allowed_aperture:
-        errors.append("Aperture too large")
-
-    if rotation < minimum_allowed_rotation:
-        errors.append("Rotation too low")
-
-    if rotation > maximum_allowed_rotation:
-        errors.append("Rotation too high")
-
-    if len(errors) == 0:
-        return "valid", []
-
-    return "invalid", errors
 
 
 def generate_panel_grid(columns, rows, spacing_x, spacing_y):
@@ -97,8 +74,8 @@ def export_to_csv(panels):
                 panel["position"][1],
                 round(panel["distance"], 3),
                 round(panel["normalized"], 3),
-                round(panel["aperture"], 1),
-                round(panel["rotation"], 1),
+                panel["aperture"],
+                panel["rotation"],
                 panel["status"],
                 "; ".join(panel["errors"])
             ])
@@ -304,7 +281,8 @@ for index, position in enumerate(panel_positions):
 
     status, errors = validate_panel(
         aperture,
-        rotation
+        rotation,
+        config
     )
 
     panel = {

@@ -1,6 +1,7 @@
 import math
 import csv
 import json
+import sys
 from pathlib import Path
 import Rhino
 import rhinoscriptsyntax as rs
@@ -23,24 +24,6 @@ tolerance = sc.doc.ModelAbsoluteTolerance
 
 
 # DESIGN VALIDATION
-
-def validate_panel(aperture_mm, rotation, config):
-
-    errors = []
-
-    if aperture_mm < config["minimum_allowed_aperture"]:
-        errors.append("Aperture too small")
-
-    if aperture_mm > config["maximum_allowed_aperture"]:
-        errors.append("Aperture too large")
-
-    if rotation < config["minimum_allowed_rotation"]:
-        errors.append("Rotation too low")
-
-    if rotation > config["maximum_allowed_rotation"]:
-        errors.append("Rotation too high")
-
-    return errors
 
 
 # CREATE VALIDATION LAYERS
@@ -182,6 +165,14 @@ def main():
         config = json.load(file)
 
     print("Configuration loaded:", config_path)
+    src_path = config_path.parent / "src"
+
+    if str(src_path) not in sys.path:
+        sys.path.insert(0, str(src_path))
+
+    import aes_validation
+
+    print("Validation module loaded:", aes_validation.__file__)
 
     with open(csv_path, "r", newline="",
               encoding="utf-8-sig") as file:
@@ -220,7 +211,7 @@ def main():
             aperture = float(record["aperture_mm"])
             rotation = float(record["rotation_degrees"])
 
-            errors = validate_panel(
+            status, errors = aes_validation.validate_panel(
                 aperture,
                 rotation,
                 config
@@ -248,12 +239,10 @@ def main():
 
             attributes.Name = "Panel_" + panel_id
 
-            if errors:
+            if status == "invalid":
                 attributes.LayerIndex = invalid_layer
-                status = "invalid"
             else:
                 attributes.LayerIndex = valid_layer
-                status = "valid"
 
             attributes.SetUserString(
                 "Panel_ID", panel_id
