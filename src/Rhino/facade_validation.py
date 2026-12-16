@@ -1,5 +1,7 @@
 import math
 import csv
+import json
+from pathlib import Path
 import Rhino
 import rhinoscriptsyntax as rs
 import scriptcontext as sc
@@ -12,12 +14,6 @@ from System.Drawing import Color
 
 PANEL_SIZE = 1.2
 
-MIN_APERTURE_MM = 250
-MAX_APERTURE_MM = 750
-
-MIN_ROTATION = 0
-MAX_ROTATION = 40
-
 unit_scale = Rhino.RhinoMath.UnitScale(
     Rhino.UnitSystem.Meters,
     sc.doc.ModelUnitSystem
@@ -28,20 +24,20 @@ tolerance = sc.doc.ModelAbsoluteTolerance
 
 # DESIGN VALIDATION
 
-def validate_panel(aperture_mm, rotation):
+def validate_panel(aperture_mm, rotation, config):
 
     errors = []
 
-    if aperture_mm < MIN_APERTURE_MM:
+    if aperture_mm < config["minimum_allowed_aperture"]:
         errors.append("Aperture too small")
 
-    if aperture_mm > MAX_APERTURE_MM:
+    if aperture_mm > config["maximum_allowed_aperture"]:
         errors.append("Aperture too large")
 
-    if rotation < MIN_ROTATION:
+    if rotation < config["minimum_allowed_rotation"]:
         errors.append("Rotation too low")
 
-    if rotation > MAX_ROTATION:
+    if rotation > config["maximum_allowed_rotation"]:
         errors.append("Rotation too high")
 
     return errors
@@ -176,6 +172,16 @@ def main():
     if not csv_path:
         print("No CSV selected")
         return
+    config_path = Path(csv_path).parent.parent / "config.json"
+
+    if not config_path.exists():
+        print("Configuration file not found:", config_path)
+        return
+
+    with open(config_path, "r", encoding="utf-8") as file:
+        config = json.load(file)
+
+    print("Configuration loaded:", config_path)
 
     with open(csv_path, "r", newline="",
               encoding="utf-8-sig") as file:
@@ -216,7 +222,8 @@ def main():
 
             errors = validate_panel(
                 aperture,
-                rotation
+                rotation,
+                config
             )
 
             brep = create_panel(
