@@ -3,6 +3,12 @@ import csv
 from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
+import json
+
+config_path = Path(__file__).resolve().parent.parent / "config.json"
+
+with open(config_path, "r", encoding="utf-8") as file:
+    config = json.load(file)
 
 def calculate_distance(panel_center, attractor):
     dx = attractor[0] - panel_center[0]
@@ -23,11 +29,11 @@ def remap(normalized_value, target_min, target_max):
 
 
 def validate_panel(aperture, rotation):
-    minimum_allowed_aperture = 250
-    maximum_allowed_aperture = 750
+    minimum_allowed_aperture = config["minimum_allowed_aperture"]
+    maximum_allowed_aperture = config["maximum_allowed_aperture"]
 
-    minimum_allowed_rotation = 0
-    maximum_allowed_rotation = 40
+    minimum_allowed_rotation = config["minimum_allowed_rotation"]
+    maximum_allowed_rotation = config["maximum_allowed_rotation"]
 
     errors = []
 
@@ -229,13 +235,12 @@ def create_panel_geometry_visualization(panels, attractor):
 # FACADE SETTINGS
 # --------------------------------------------------
 
-columns = 20
-rows = 15
+columns = config["columns"]
+rows = config["rows"]
 
-spacing_x = 1.5
-spacing_y = 1.5
+spacing_x = config["spacing_x"]
+spacing_y = config["spacing_y"]
 
-# 20 × 15 = 300 panels
 panel_positions = generate_panel_grid(
     columns,
     rows,
@@ -243,17 +248,16 @@ panel_positions = generate_panel_grid(
     spacing_y
 )
 
-# Attractor roughly near centre of facade
-attractor = (14.25, 10.5)
+attractor = (
+    config["attractor_x"],
+    config["attractor_y"]
+)
 
-# Aperture range in millimetres
-minimum_aperture = 200
-maximum_aperture = 800
+minimum_aperture = config["minimum_aperture"]
+maximum_aperture = config["maximum_aperture"]
 
-# Rotation range in degrees
-minimum_rotation = 0
-maximum_rotation = 45
-
+minimum_rotation = config["minimum_rotation"]
+maximum_rotation = config["maximum_rotation"]
 
 # --------------------------------------------------
 # DISTANCE ANALYSIS
